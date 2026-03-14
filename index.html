@@ -1,0 +1,968 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>Galaxy Merge - Free HTML5 Game</title>
+  <meta name="description" content="Play Galaxy Merge - Tap to merge numbers into bigger stars and create dazzling cosmic trails.">
+  <meta name="theme-color" content="#0a0a1a">
+
+  <!-- Open Graph -->
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Galaxy Merge - Free HTML5 Game">
+  <meta property="og:description" content="Tap to merge numbers into bigger stars and create dazzling cosmic trails.">
+  <meta property="og:url" content="https://balinti.github.io/galaxy-merge/">
+  <meta property="og:image" content="https://balinti.github.io/galaxy-merge/og-image.jpg">
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Galaxy Merge - Free HTML5 Game">
+  <meta name="twitter:description" content="Tap to merge numbers into bigger stars and create dazzling cosmic trails.">
+  <meta name="twitter:image" content="https://balinti.github.io/galaxy-merge/og-image.jpg">
+
+  <!-- JSON-LD VideoGame Schema -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "VideoGame",
+    "name": "Galaxy Merge",
+    "description": "Tap to merge numbered stars into bigger ones as they orbit a cosmic gravity jar. A hyper-casual HTML5 browser game.",
+    "url": "https://balinti.github.io/galaxy-merge/",
+    "image": "https://balinti.github.io/galaxy-merge/og-image.jpg",
+    "genre": ["Casual", "Puzzle"],
+    "gamePlatform": "Web Browser",
+    "applicationCategory": "Game",
+    "operatingSystem": "Any"
+  }
+  </script>
+
+  <!-- AdSense -->
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4099346100621490" crossorigin="anonymous"></script>
+
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      background: radial-gradient(ellipse at 50% 30%, #0d0d2b 0%, #050510 100%);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      color: #e0e0ff;
+      overflow-x: hidden;
+    }
+
+    #game-wrap {
+      width: 100%;
+      max-width: 420px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 8px 0 0 0;
+    }
+
+    #hud {
+      width: 100%;
+      max-width: 420px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 14px;
+      background: rgba(255,255,255,0.04);
+      border-bottom: 1px solid rgba(255,255,255,0.07);
+      font-size: 13px;
+      letter-spacing: 0.03em;
+      flex-shrink: 0;
+    }
+
+    .hud-group { display: flex; flex-direction: column; align-items: center; gap: 1px; }
+    .hud-label { font-size: 9px; text-transform: uppercase; letter-spacing: 0.1em; color: rgba(255,255,255,0.35); }
+    .hud-val { font-size: 15px; font-weight: 700; color: #c8b4ff; }
+    #hud-next-val { color: #ffe066; }
+    #hud-best-tier-val { color: #66ffcc; }
+
+    #canvas-container {
+      position: relative;
+      width: 100%;
+      max-width: 420px;
+      flex-shrink: 0;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      touch-action: none;
+    }
+
+    .overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: rgba(5,5,20,0.88);
+      backdrop-filter: blur(4px);
+      z-index: 10;
+      cursor: pointer;
+      gap: 12px;
+      padding: 24px;
+      text-align: center;
+    }
+
+    .overlay.hidden { display: none; }
+
+    .overlay-title {
+      font-size: 36px;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      background: linear-gradient(135deg, #c084fc, #60a5fa, #34d399);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      line-height: 1;
+    }
+
+    .overlay-sub {
+      font-size: 13px;
+      color: rgba(255,255,255,0.55);
+      max-width: 280px;
+      line-height: 1.5;
+    }
+
+    .overlay-cta {
+      font-size: 18px;
+      font-weight: 700;
+      color: #fff;
+      padding: 10px 32px;
+      border-radius: 50px;
+      background: linear-gradient(135deg, #7c3aed, #2563eb);
+      box-shadow: 0 0 24px rgba(124,58,237,0.5);
+      margin-top: 6px;
+      pointer-events: none;
+    }
+
+    .overlay-score-row {
+      display: flex;
+      gap: 32px;
+      margin: 4px 0;
+    }
+
+    .overlay-score-item { display: flex; flex-direction: column; align-items: center; }
+    .overlay-score-label { font-size: 10px; text-transform: uppercase; letter-spacing: 0.1em; color: rgba(255,255,255,0.4); }
+    .overlay-score-val { font-size: 28px; font-weight: 800; color: #c8b4ff; }
+
+    #share-btn {
+      font-size: 13px;
+      color: #60a5fa;
+      padding: 7px 20px;
+      border: 1px solid rgba(96,165,250,0.4);
+      border-radius: 50px;
+      background: rgba(96,165,250,0.08);
+      cursor: pointer;
+      pointer-events: all;
+      transition: background 0.2s;
+    }
+    #share-btn:hover { background: rgba(96,165,250,0.18); }
+
+    #about-section {
+      width: 100%;
+      max-width: 420px;
+      margin: 16px 0 24px 0;
+      padding: 0 14px;
+    }
+
+    #about-toggle {
+      font-size: 12px;
+      color: rgba(255,255,255,0.35);
+      cursor: pointer;
+      background: none;
+      border: none;
+      letter-spacing: 0.05em;
+      text-decoration: underline;
+      padding: 0;
+    }
+    #about-toggle:hover { color: rgba(255,255,255,0.6); }
+
+    #about-content {
+      display: none;
+      margin-top: 10px;
+      font-size: 12px;
+      color: rgba(255,255,255,0.45);
+      line-height: 1.7;
+      background: rgba(255,255,255,0.03);
+      border-radius: 10px;
+      padding: 14px;
+    }
+    #about-content.open { display: block; }
+    #about-content h3 { font-size: 13px; color: rgba(255,255,255,0.7); margin-bottom: 6px; }
+    #about-content p { margin-bottom: 8px; }
+    #about-content ul { padding-left: 16px; }
+    #about-content li { margin-bottom: 4px; }
+  </style>
+</head>
+<body>
+
+<div id="game-wrap">
+  <div id="hud">
+    <div class="hud-group">
+      <span class="hud-label">Score</span>
+      <span class="hud-val" id="hud-score">0</span>
+    </div>
+    <div class="hud-group">
+      <span class="hud-label">Next</span>
+      <span class="hud-val" id="hud-next-val">1</span>
+    </div>
+    <div class="hud-group">
+      <span class="hud-label">Best</span>
+      <span class="hud-val" id="hud-hi">0</span>
+    </div>
+    <div class="hud-group">
+      <span class="hud-label">Top Tier</span>
+      <span class="hud-val" id="hud-best-tier-val">—</span>
+    </div>
+  </div>
+
+  <div id="canvas-container">
+    <canvas id="c"></canvas>
+
+    <!-- Start Overlay -->
+    <div class="overlay" id="start-overlay">
+      <div class="overlay-title">Galaxy Merge</div>
+      <div class="overlay-sub">
+        Drop stars into the gravity jar.<br>
+        Merge same numbers to ascend tiers.<br>
+        Don't let stars overflow the top!
+      </div>
+      <div class="overlay-cta">Tap to Start</div>
+    </div>
+
+    <!-- Gameover Overlay -->
+    <div class="overlay hidden" id="gameover-overlay">
+      <div class="overlay-title" style="font-size:28px">Game Over</div>
+      <div class="overlay-score-row">
+        <div class="overlay-score-item">
+          <span class="overlay-score-label">Score</span>
+          <span class="overlay-score-val" id="go-score">0</span>
+        </div>
+        <div class="overlay-score-item">
+          <span class="overlay-score-label">Best</span>
+          <span class="overlay-score-val" id="go-best">0</span>
+        </div>
+      </div>
+      <div class="overlay-sub" id="go-tier-line" style="color:#66ffcc;font-weight:600;font-size:14px;"></div>
+      <div class="overlay-cta">Tap to Retry</div>
+      <button id="share-btn">Challenge a Friend 🚀</button>
+    </div>
+  </div>
+
+  <div id="about-section">
+    <button id="about-toggle">About / How to Play ▾</button>
+    <div id="about-content">
+      <h3>How to Play</h3>
+      <ul>
+        <li>A star slides left and right above the jar.</li>
+        <li>Tap / click / press <strong>Space</strong> or <strong>Enter</strong> to drop it.</li>
+        <li>Stars snap to orbital rings and orbit clockwise.</li>
+        <li>When two stars of the <strong>same number</strong> collide on the same ring, they <strong>merge</strong> into the next tier.</li>
+        <li>Merges earn points and combo multipliers.</li>
+        <li>Stars that overflow the jar's top cause <strong>Game Over</strong>.</li>
+      </ul>
+      <p style="margin-top:10px">Galaxy Merge is a free casual browser game — no download needed. Play on desktop or mobile!</p>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+'use strict';
+
+// ─── Canvas Setup ───────────────────────────────────────────────────────────
+const canvas = document.getElementById('c');
+const ctx = canvas.getContext('2d');
+const container = document.getElementById('canvas-container');
+
+const BASE_W = 420;
+const BASE_H = 680;
+let DPR = Math.min(window.devicePixelRatio || 1, 2);
+
+function resizeCanvas() {
+  const w = Math.min(container.clientWidth, BASE_W);
+  const h = Math.round(w * BASE_H / BASE_W);
+  canvas.style.width = w + 'px';
+  canvas.style.height = h + 'px';
+  canvas.width = Math.round(w * DPR);
+  canvas.height = Math.round(h * DPR);
+  ctx.scale(DPR, DPR);
+  SCALE = w / BASE_W;
+}
+
+let SCALE = 1;
+resizeCanvas();
+window.addEventListener('resize', resizeCanvas);
+
+// ─── Game Dimensions (logical, 420×680) ─────────────────────────────────────
+const CX = BASE_W / 2;
+const CY = BASE_H / 2 + 30;
+const JAR_R = 170; // outer radius of jar
+const JAR_TOP_Y = CY - JAR_R + 10; // overflow line
+
+// Ring config: radii of 3–5 orbital rings
+const RING_RADII_BASE = [55, 95, 135, 170]; // we start with 3, unlock more
+let RING_COUNT = 3;
+function getRings() { return RING_RADII_BASE.slice(0, RING_COUNT); }
+
+// ─── Color palette per tier ─────────────────────────────────────────────────
+function tierHue(t) { return ((t - 1) * 42) % 360; }
+function tierColor(t, alpha=1) {
+  const h = tierHue(t);
+  return `hsla(${h},80%,65%,${alpha})`;
+}
+function tierColorSolid(t) {
+  const h = tierHue(t);
+  return `hsl(${h},80%,65%)`;
+}
+
+// ─── State ───────────────────────────────────────────────────────────────────
+let state = 'start'; // 'start' | 'playing' | 'gameover'
+let score = 0;
+let hiScore = +localStorage.getItem('gm_hi') || 0;
+let bestTier = 0;
+let comboTimer = 0;
+let comboCount = 0;
+let particles = [];
+let pulseRings = [];
+let shake = {x:0, y:0, dur:0, mag:0};
+let bgStars = [];
+let hue = 0; // cycling hue
+
+// Dropper (preview star sliding L/R)
+let dropper = { x: CX, dir: 1, tier: 1 };
+let dropperSpeed = 60; // px/sec, increases
+let dropperBounceL = CX - JAR_R + 20;
+let dropperBounceR = CX + JAR_R - 20;
+
+// Stars on rings
+let stars = []; // {ring, theta, tier, omega, trail:[]}
+let nextTier = 1;
+let pityCount = 0; // tracks consecutive non-low drops (for pity)
+
+let difficulty = 0; // 0..1 ramps over time
+let timeAlive = 0;
+
+// Drop cooldown (prevent double-tap)
+let dropCooldown = 0;
+
+// ─── Background stars ────────────────────────────────────────────────────────
+function initBgStars() {
+  bgStars = [];
+  for (let i = 0; i < 60; i++) {
+    bgStars.push({
+      x: Math.random() * BASE_W,
+      y: Math.random() * BASE_H,
+      r: Math.random() * 1.2 + 0.3,
+      a: Math.random() * 0.5 + 0.1,
+      twinkle: Math.random() * Math.PI * 2
+    });
+  }
+}
+initBgStars();
+
+// ─── Helpers ─────────────────────────────────────────────────────────────────
+function randInt(a, b) { return Math.floor(Math.random() * (b - a + 1)) + a; }
+function lerp(a, b, t) { return a + (b - a) * t; }
+function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+function angleDiff(a, b) {
+  // shortest angle from b to a
+  let d = a - b;
+  while (d > Math.PI) d -= 2 * Math.PI;
+  while (d < -Math.PI) d += 2 * Math.PI;
+  return d;
+}
+
+// ─── Tier generation (pity system) ──────────────────────────────────────────
+function pickDropTier() {
+  const maxTier = Math.max(1, ...stars.map(s => s.tier), 1);
+  const cap = Math.min(maxTier + 1, Math.floor(difficulty * 3) + 3, 9);
+
+  // pity: if too many drops without merge potential, bias low
+  let weights = [];
+  for (let t = 1; t <= cap; t++) {
+    let w = Math.pow(0.6, t - 1); // exponential decay
+    // pity: after 4 non-matching drops, boost tier 1-2
+    if (pityCount >= 4 && t <= 2) w *= 3;
+    weights.push(w);
+  }
+  const total = weights.reduce((a, b) => a + b, 0);
+  let r = Math.random() * total;
+  for (let t = 1; t <= cap; t++) {
+    r -= weights[t - 1];
+    if (r <= 0) return t;
+  }
+  return 1;
+}
+
+// ─── Orbit math ─────────────────────────────────────────────────────────────
+function starXY(ring, theta) {
+  const r = RING_RADII_BASE[ring];
+  return { x: CX + Math.cos(theta) * r, y: CY + Math.sin(theta) * r };
+}
+
+// ─── Drop a star ─────────────────────────────────────────────────────────────
+function dropStar() {
+  if (dropCooldown > 0) return;
+  dropCooldown = 0.25;
+
+  // Find which ring is closest (hit from top, drop to nearest ring)
+  const dx = dropper.x - CX;
+  const rings = getRings();
+  // pick innermost ring that has fewer than 8 stars, else next
+  let ringIdx = 0;
+  // assign to ring based on distance from center
+  for (let i = rings.length - 1; i >= 0; i--) {
+    if (Math.abs(dx) <= rings[i] + 20) { ringIdx = i; break; }
+  }
+  // fallback: if outer ring full, try inner
+  for (let attempt = 0; attempt < rings.length; attempt++) {
+    const ri = (ringIdx + attempt) % rings.length;
+    const count = stars.filter(s => s.ring === ri).length;
+    if (count < 10) { ringIdx = ri; break; }
+  }
+
+  // theta: drop point → top of ring or angle from dropper x
+  const r = RING_RADII_BASE[ringIdx];
+  // find angle corresponding to dropper x
+  const raw = clamp(dx / r, -1, 1);
+  const theta = Math.asin(raw) - Math.PI / 2; // top half
+
+  // Orbit speed (increases with difficulty)
+  const baseOmega = 0.4 + difficulty * 0.8;
+  const omega = baseOmega * (0.9 + Math.random() * 0.2);
+
+  stars.push({
+    ring: ringIdx,
+    theta: theta,
+    tier: dropper.tier,
+    omega: omega,
+    trail: [],
+    age: 0,
+    glow: 0
+  });
+
+  // next dropper
+  nextTier = pickDropTier();
+  dropper.tier = nextTier;
+  pityCount++;
+
+  updateHUD();
+}
+
+// ─── Merge logic ─────────────────────────────────────────────────────────────
+function checkMerges() {
+  const rings = getRings();
+  let merged = false;
+  for (let ri = 0; ri < rings.length; ri++) {
+    const r = RING_RADII_BASE[ri];
+    const group = stars.filter(s => s.ring === ri);
+    if (group.length < 2) continue;
+
+    // Sort by theta
+    group.sort((a, b) => a.theta - b.theta);
+
+    for (let i = 0; i < group.length; i++) {
+      const a = group[i];
+      const b = group[(i + 1) % group.length];
+      if (a === b) continue;
+      if (a.tier !== b.tier) continue;
+
+      // Check angular distance on ring perimeter
+      const dTheta = Math.abs(angleDiff(a.theta, b.theta));
+      const arcLen = dTheta * r;
+      const starR = starRadius(a.tier);
+
+      if (arcLen < starR * 2.2) {
+        // MERGE!
+        doMerge(a, b, ri);
+        merged = true;
+        break; // restart after mutation
+      }
+    }
+    if (merged) break;
+  }
+  return merged;
+}
+
+function starRadius(tier) { return clamp(10 + tier * 3, 13, 28); }
+
+function doMerge(a, b, ri) {
+  const newTier = a.tier + 1;
+  const midTheta = a.theta + angleDiff(b.theta, a.theta) * 0.5;
+  const pos = starXY(ri, midTheta);
+
+  // Remove both
+  stars = stars.filter(s => s !== a && s !== b);
+
+  // Add merged star
+  const baseOmega = 0.4 + difficulty * 0.8;
+  stars.push({
+    ring: ri,
+    theta: midTheta,
+    tier: newTier,
+    omega: baseOmega * (0.9 + Math.random() * 0.2),
+    trail: [],
+    age: 0,
+    glow: 1.5
+  });
+
+  // Gravity burst: pull same-tier neighbors slightly
+  const r = RING_RADII_BASE[ri];
+  stars.forEach(s => {
+    if (s.ring === ri && s.tier === newTier) {
+      const diff = angleDiff(midTheta, s.theta);
+      if (Math.abs(diff) < 1.5) {
+        s.theta += diff * 0.08;
+      }
+    }
+  });
+
+  // Scoring
+  comboCount++;
+  comboTimer = 2.5;
+  const pts = newTier * newTier * 10 * comboCount;
+  score += pts;
+  if (newTier > bestTier) bestTier = newTier;
+  pityCount = 0;
+
+  // Unlock ring
+  if (score > 500 && RING_COUNT < 4) RING_COUNT = 4;
+  if (score > 2000 && RING_COUNT < 5) RING_COUNT = Math.min(5, RING_RADII_BASE.length);
+
+  // Particles
+  spawnMergeParticles(pos.x, pos.y, newTier, 16);
+
+  // Pulse ring
+  pulseRings.push({ x: CX, y: CY, r: RING_RADII_BASE[ri], maxR: RING_RADII_BASE[ri] + 30, life: 1, hue: tierHue(newTier) });
+
+  // Shake (small)
+  triggerShake(3, 0.25);
+
+  updateHUD();
+}
+
+// ─── Particles ───────────────────────────────────────────────────────────────
+function spawnMergeParticles(x, y, tier, n) {
+  const h = tierHue(tier);
+  for (let i = 0; i < n; i++) {
+    const angle = (Math.PI * 2 / n) * i + Math.random() * 0.4;
+    const speed = 40 + Math.random() * 80;
+    particles.push({
+      x, y,
+      vx: Math.cos(angle) * speed,
+      vy: Math.sin(angle) * speed,
+      life: 1,
+      decay: 0.6 + Math.random() * 0.4,
+      r: 2 + Math.random() * 3,
+      hue: h + randInt(-20, 20)
+    });
+  }
+}
+
+function spawnGameoverParticles() {
+  for (let i = 0; i < 60; i++) {
+    const angle = Math.random() * Math.PI * 2;
+    const speed = 30 + Math.random() * 120;
+    particles.push({
+      x: CX + (Math.random() - 0.5) * JAR_R * 2,
+      y: CY + (Math.random() - 0.5) * JAR_R * 2,
+      vx: Math.cos(angle) * speed,
+      vy: Math.sin(angle) * speed,
+      life: 1,
+      decay: 0.4 + Math.random() * 0.3,
+      r: 2 + Math.random() * 5,
+      hue: Math.random() * 360
+    });
+  }
+}
+
+// ─── Screen shake ─────────────────────────────────────────────────────────────
+function triggerShake(mag, dur) {
+  shake.mag = Math.max(shake.mag, mag);
+  shake.dur = Math.max(shake.dur, dur);
+}
+
+// ─── Overflow check ──────────────────────────────────────────────────────────
+function checkOverflow() {
+  for (const s of stars) {
+    const pos = starXY(s.ring, s.theta);
+    if (pos.y - starRadius(s.tier) < JAR_TOP_Y - 10) {
+      return true;
+    }
+  }
+  return false;
+}
+
+// ─── Game flow ───────────────────────────────────────────────────────────────
+function startGame() {
+  stars = [];
+  particles = [];
+  pulseRings = [];
+  score = 0;
+  bestTier = 0;
+  comboCount = 0;
+  comboTimer = 0;
+  pityCount = 0;
+  difficulty = 0;
+  timeAlive = 0;
+  RING_COUNT = 3;
+  dropperSpeed = 60;
+  dropper.x = CX;
+  dropper.dir = 1;
+  dropper.tier = 1;
+  nextTier = pickDropTier();
+  dropper.tier = nextTier;
+  nextTier = pickDropTier();
+  shake = {x:0, y:0, dur:0, mag:0};
+  state = 'playing';
+  document.getElementById('start-overlay').classList.add('hidden');
+  document.getElementById('gameover-overlay').classList.add('hidden');
+  updateHUD();
+}
+
+function gameOver() {
+  state = 'gameover';
+  if (score > hiScore) {
+    hiScore = score;
+    localStorage.setItem('gm_hi', hiScore);
+  }
+  spawnGameoverParticles();
+  triggerShake(10, 0.6);
+
+  document.getElementById('go-score').textContent = score;
+  document.getElementById('go-best').textContent = hiScore;
+  document.getElementById('go-tier-line').textContent = bestTier > 0 ? `Top Tier Reached: ${bestTier} ✦` : '';
+  document.getElementById('gameover-overlay').classList.remove('hidden');
+  updateHUD();
+}
+
+function updateHUD() {
+  document.getElementById('hud-score').textContent = score;
+  document.getElementById('hud-hi').textContent = hiScore;
+  document.getElementById('hud-next-val').textContent = dropper.tier;
+  document.getElementById('hud-best-tier-val').textContent = bestTier > 0 ? bestTier : '—';
+}
+
+// ─── Input ───────────────────────────────────────────────────────────────────
+function handleTap(evt) {
+  if (state === 'start') { startGame(); return; }
+  if (state === 'gameover') {
+    // allow clicks on share button without restarting
+    if (evt && evt.target && evt.target.id === 'share-btn') return;
+    startGame();
+    return;
+  }
+  if (state === 'playing') dropStar();
+}
+
+canvas.addEventListener('pointerdown', handleTap);
+document.getElementById('start-overlay').addEventListener('pointerdown', handleTap);
+document.getElementById('gameover-overlay').addEventListener('pointerdown', handleTap);
+
+window.addEventListener('keydown', e => {
+  if (e.code === 'Space' || e.code === 'Enter') {
+    e.preventDefault();
+    handleTap(null);
+  }
+});
+
+// Share button
+document.getElementById('share-btn').addEventListener('click', e => {
+  e.stopPropagation();
+  const text = `I scored ${score} in Galaxy Merge (Top Tier: ${bestTier})! Can you beat me? 🌌`;
+  const url = 'https://balinti.github.io/galaxy-merge/';
+  if (navigator.share) {
+    navigator.share({ title: 'Galaxy Merge', text, url }).catch(() => {});
+  } else {
+    navigator.clipboard.writeText(text + '\n' + url).then(() => {
+      const btn = document.getElementById('share-btn');
+      btn.textContent = 'Copied! ✓';
+      setTimeout(() => btn.textContent = 'Challenge a Friend 🚀', 2000);
+    }).catch(() => {});
+  }
+});
+
+// About toggle
+document.getElementById('about-toggle').addEventListener('click', () => {
+  const c = document.getElementById('about-content');
+  c.classList.toggle('open');
+  document.getElementById('about-toggle').textContent =
+    c.classList.contains('open') ? 'About / How to Play ▴' : 'About / How to Play ▾';
+});
+
+// ─── Main Loop ───────────────────────────────────────────────────────────────
+let last = 0;
+function loop(ts) {
+  const dt = Math.min((ts - last) / 1000, 0.05);
+  last = ts;
+
+  update(dt);
+  draw();
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(ts => { last = ts; requestAnimationFrame(loop); });
+
+function update(dt) {
+  hue = (hue + 8 * dt) % 360;
+
+  // Update particles
+  for (const p of particles) {
+    p.x += p.vx * dt;
+    p.y += p.vy * dt;
+    p.vx *= 1 - 3 * dt;
+    p.vy *= 1 - 3 * dt;
+    p.vy += 40 * dt; // gravity
+    p.life -= p.decay * dt;
+  }
+  particles = particles.filter(p => p.life > 0);
+
+  // Update pulse rings
+  for (const pr of pulseRings) {
+    pr.r += 60 * dt;
+    pr.life -= 1.5 * dt;
+  }
+  pulseRings = pulseRings.filter(pr => pr.life > 0);
+
+  // Update shake
+  if (shake.dur > 0) {
+    shake.dur -= dt;
+    const t = shake.dur > 0 ? shake.mag * (shake.dur / 0.6) : 0;
+    shake.x = (Math.random() - 0.5) * t * 2;
+    shake.y = (Math.random() - 0.5) * t * 2;
+  } else {
+    shake.x = 0; shake.y = 0;
+  }
+
+  if (state !== 'playing') return;
+
+  timeAlive += dt;
+  difficulty = clamp(timeAlive / 120, 0, 1); // ramps over 2 min
+  dropperSpeed = 60 + difficulty * 100;
+  dropCooldown = Math.max(0, dropCooldown - dt);
+  comboTimer = Math.max(0, comboTimer - dt);
+  if (comboTimer <= 0) comboCount = 0;
+
+  // Move dropper
+  dropper.x += dropper.dir * dropperSpeed * dt;
+  if (dropper.x >= dropperBounceR) { dropper.x = dropperBounceR; dropper.dir = -1; }
+  if (dropper.x <= dropperBounceL) { dropper.x = dropperBounceL; dropper.dir = 1; }
+
+  // Orbit stars
+  const rings = getRings();
+  for (const s of stars) {
+    const r = RING_RADII_BASE[s.ring];
+    // Trail
+    const pos = starXY(s.ring, s.theta);
+    s.trail.unshift({ x: pos.x, y: pos.y, theta: s.theta });
+    if (s.trail.length > 4) s.trail.pop();
+
+    s.theta += s.omega * dt;
+    if (s.theta > Math.PI) s.theta -= 2 * Math.PI;
+    s.age += dt;
+    s.glow = Math.max(0, s.glow - 2 * dt);
+  }
+
+  // Check merges (loop until stable)
+  let safety = 0;
+  while (checkMerges() && safety++ < 20) {}
+
+  // Overflow check
+  if (checkOverflow()) {
+    gameOver();
+  }
+}
+
+// ─── Draw ─────────────────────────────────────────────────────────────────────
+function draw() {
+  const W = BASE_W, H = BASE_H;
+  ctx.save();
+  ctx.translate(shake.x, shake.y);
+
+  // Background
+  const bg = ctx.createRadialGradient(CX, CY - 100, 0, CX, CY, 400);
+  bg.addColorStop(0, '#0d0d2b');
+  bg.addColorStop(1, '#050510');
+  ctx.fillStyle = bg;
+  ctx.fillRect(-10, -10, W + 20, H + 20);
+
+  // Background stars
+  for (const bs of bgStars) {
+    bs.twinkle += 0.02;
+    const a = bs.a * (0.6 + 0.4 * Math.sin(bs.twinkle));
+    ctx.beginPath();
+    ctx.arc(bs.x, bs.y, bs.r, 0, Math.PI * 2);
+    ctx.fillStyle = `rgba(255,255,255,${a})`;
+    ctx.fill();
+  }
+
+  // Pulse rings
+  for (const pr of pulseRings) {
+    ctx.beginPath();
+    ctx.arc(pr.x, pr.y, pr.r, 0, Math.PI * 2);
+    ctx.strokeStyle = `hsla(${pr.hue},80%,65%,${pr.life * 0.5})`;
+    ctx.lineWidth = 2;
+    ctx.stroke();
+  }
+
+  // Draw orbital rings
+  const rings = getRings();
+  rings.forEach((r, i) => {
+    ctx.beginPath();
+    ctx.arc(CX, CY, r, 0, Math.PI * 2);
+    ctx.strokeStyle = `rgba(255,255,255,0.07)`;
+    ctx.lineWidth = 1;
+    ctx.setLineDash([4, 8]);
+    ctx.stroke();
+    ctx.setLineDash([]);
+  });
+
+  // Jar border (circle)
+  ctx.beginPath();
+  ctx.arc(CX, CY, JAR_R, 0, Math.PI * 2);
+  ctx.strokeStyle = `hsla(${hue},60%,60%,0.2)`;
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  // Overflow line (top of jar)
+  ctx.beginPath();
+  ctx.arc(CX, CY, JAR_R, Math.PI + 0.3, -0.3);
+  ctx.strokeStyle = `rgba(255,80,80,0.4)`;
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  // Draw star trails
+  for (const s of stars) {
+    for (let t = 0; t < s.trail.length; t++) {
+      const tr = s.trail[t];
+      const a = (1 - t / s.trail.length) * 0.25;
+      const sr = starRadius(s.tier);
+      ctx.beginPath();
+      ctx.arc(tr.x, tr.y, sr * (1 - t * 0.15), 0, Math.PI * 2);
+      ctx.fillStyle = tierColor(s.tier, a);
+      ctx.fill();
+    }
+  }
+
+  // Draw stars
+  for (const s of stars) {
+    const pos = starXY(s.ring, s.theta);
+    const sr = starRadius(s.tier);
+
+    // Glow
+    if (s.glow > 0) {
+      const grd = ctx.createRadialGradient(pos.x, pos.y, sr * 0.5, pos.x, pos.y, sr * 2.5);
+      grd.addColorStop(0, tierColor(s.tier, s.glow * 0.7));
+      grd.addColorStop(1, tierColor(s.tier, 0));
+      ctx.beginPath();
+      ctx.arc(pos.x, pos.y, sr * 2.5, 0, Math.PI * 2);
+      ctx.fillStyle = grd;
+      ctx.fill();
+    }
+
+    // Subtle glow halo
+    const haloGrd = ctx.createRadialGradient(pos.x, pos.y, sr, pos.x, pos.y, sr + 8);
+    haloGrd.addColorStop(0, tierColor(s.tier, 0.3));
+    haloGrd.addColorStop(1, tierColor(s.tier, 0));
+    ctx.beginPath();
+    ctx.arc(pos.x, pos.y, sr + 8, 0, Math.PI * 2);
+    ctx.fillStyle = haloGrd;
+    ctx.fill();
+
+    // Fill
+    ctx.beginPath();
+    ctx.arc(pos.x, pos.y, sr, 0, Math.PI * 2);
+    ctx.fillStyle = tierColor(s.tier, 0.92);
+    ctx.fill();
+
+    // Outline
+    ctx.strokeStyle = `rgba(255,255,255,0.7)`;
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+    // Number
+    ctx.fillStyle = '#fff';
+    ctx.font = `bold ${clamp(sr - 2, 9, 18)}px 'Segoe UI', sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(s.tier, pos.x, pos.y + 0.5);
+  }
+
+  // Draw dropper indicator (only while playing)
+  if (state === 'playing') {
+    const dropY = JAR_TOP_Y - 5;
+    const dr = starRadius(dropper.tier);
+
+    // Drop line
+    ctx.beginPath();
+    ctx.moveTo(dropper.x, dropY + dr);
+    ctx.lineTo(dropper.x, CY - 10);
+    ctx.strokeStyle = `rgba(255,255,255,0.06)`;
+    ctx.lineWidth = 1;
+    ctx.setLineDash([4, 6]);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Dropper star
+    const dGrd = ctx.createRadialGradient(dropper.x, dropY, dr * 0.3, dropper.x, dropY, dr + 6);
+    dGrd.addColorStop(0, tierColor(dropper.tier, 0.9));
+    dGrd.addColorStop(1, tierColor(dropper.tier, 0));
+    ctx.beginPath();
+    ctx.arc(dropper.x, dropY, dr + 6, 0, Math.PI * 2);
+    ctx.fillStyle = dGrd;
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.arc(dropper.x, dropY, dr, 0, Math.PI * 2);
+    ctx.fillStyle = tierColor(dropper.tier, 0.95);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,0.8)';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+    ctx.fillStyle = '#fff';
+    ctx.font = `bold ${clamp(dr - 2, 9, 18)}px 'Segoe UI', sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(dropper.tier, dropper.x, dropY + 0.5);
+
+    // Combo display
+    if (comboTimer > 0 && comboCount > 1) {
+      ctx.save();
+      ctx.globalAlpha = Math.min(1, comboTimer);
+      ctx.font = `bold 14px 'Segoe UI', sans-serif`;
+      ctx.fillStyle = `hsl(${hue},80%,70%)`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(`x${comboCount} COMBO!`, CX, JAR_TOP_Y - 20);
+      ctx.restore();
+    }
+  }
+
+  // Draw particles
+  for (const p of particles) {
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.r * p.life, 0, Math.PI * 2);
+    ctx.fillStyle = `hsla(${p.hue},80%,65%,${p.life})`;
+    ctx.fill();
+  }
+
+  ctx.restore();
+}
+
+// Init HUD
+updateHUD();
+
+})();
+</script>
+</body>
+</html>
